@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>プログラミング能力検定 Python3 レベル3 演習システム</title>
+    <style>
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; background-color: #f4f6f9; color: #333; margin: 0; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; display: flex; gap: 20px; }
+        .start-screen { max-width: 600px; margin: 80px auto; background: #fff; padding: 40px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); text-align: center; }
+        .start-title { font-size: 24px; font-weight: bold; margin-bottom: 20px; color: #1e3a8a; }
+        .start-info { background-color: #f8f9fa; padding: 20px; border-radius: 8px; text-align: left; margin-bottom: 30px; line-height: 1.8; color: #4a5568; }
+        .main-panel { flex: 3; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); position: relative; }
+        .side-panel { flex: 1; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 15px; }
+        .header-area { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e0e0e0; padding-bottom: 10px; margin-bottom: 20px; }
+        h1 { font-size: 20px; color: #1a1a1a; margin: 0; }
+        .timer-display { font-size: 24px; font-weight: bold; color: #e53e3e; font-family: monospace; background: #fee2e2; padding: 4px 12px; border-radius: 6px; }
+        .category-tag { font-size: 14px; color: #1e3a8a; font-weight: bold; margin-bottom: 10px; }
+        .question-box { margin-top: 10px; }
+        .question { font-size: 18px; font-weight: bold; line-height: 1.6; margin-bottom: 25px; white-space: pre-wrap; font-family: Consolas, Monaco, 'Courier New', Courier, monospace, sans-serif; }
+        
+         
+        .option-btn { background-color: #f8f9fa; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 16px; cursor: pointer; transition: all 0.2s ease; box-sizing: border-box; }
+        .option-btn:hover:not(:disabled) { background-color: #edf2f7; border-color: #cbd5e0; }
+        .option-btn.selected { background-color: #ebf8ff !important; border-color: #3182ce !important; color: #2b6cb0; font-weight: bold; }
+        .option-btn.correct { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #15803d; font-weight: bold; }
+        .option-btn.incorrect { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c; }
+
+         
+        .options.layout-normal { display: flex; flex-direction: column; gap: 12px; }
+        .options.layout-normal .option-btn { display: flex; align-items: flex-start; gap: 14px; padding: 14px 20px; text-align: left; }
+        .options.layout-normal .option-num { background-color: #e2e8f0; color: #1e3a8a; padding: 2px 8px; border-radius: 4px; font-size: 14px; font-weight: bold; flex-shrink: 0; }
+        .options.layout-normal .option-text { flex-grow: 1; white-space: pre-wrap; font-family: Consolas, Monaco, 'Courier New', Courier, monospace, sans-serif; }
+
+         
+        .options.layout-grid { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: 16px; width: 100%; aspect-ratio: 1 / 1; max-width: 600px; margin: 0 auto 25px auto; }
+        .options.layout-grid .option-btn { height: 100%; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; position: relative; padding: 45px 16px 16px 16px; text-align: left; }
+        .options.layout-grid .option-num { position: absolute; top: 12px; left: 12px; background-color: #1e3a8a; color: white; padding: 2px 8px; border-radius: 4px; font-size: 14px; font-weight: bold; }
+        .options.layout-grid .option-text { width: 100%; height: 100%; white-space: pre-wrap; font-family: Consolas, Monaco, 'Courier New', Courier, monospace, sans-serif; overflow-y: auto; }
+
+        .feedback-panel { margin-top: 20px; padding: 15px; border-radius: 6px; display: none; line-height: 1.6; white-space: pre-wrap; border-left: 4px solid #3182ce; background: #f8fafc; font-family: Consolas, Monaco, 'Courier New', Courier, monospace, sans-serif; }
+        .control-box { display: flex; justify-content: space-between; margin-top: 40px; gap: 10px; }
+        .nav-btn { background-color: #718096; color: white; border: none; border-radius: 6px; padding: 12px 24px; font-size: 15px; font-weight: bold; cursor: pointer; }
+        .nav-btn:hover { background-color: #4a5568; }
+        .flag-btn { background-color: #fff; color: #dd6b20; border: 2px solid #dd6b20; border-radius: 6px; padding: 10px 15px; font-size: 15px; font-weight: bold; cursor: pointer; }
+        .flag-btn.flagged { background-color: #feebc8; }
+        .submit-btn { background-color: #e53e3e; color: white; padding: 14px; }
+        .submit-btn:hover { background-color: #c53030; }
+        .palette-title { font-weight: bold; font-size: 15px; color: #4a5568; }
+        .palette-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .palette-item { border: 1px solid #cbd5e0; border-radius: 4px; padding: 8px 0; text-align: center; font-size: 14px; font-weight: bold; cursor: pointer; background-color: #fff; position: relative; }
+        .palette-item.answered { background-color: #cbd5e0; color: #4a5568; }
+        .palette-item.current { border: 2px solid #3182ce; color: #3182ce; }
+        .palette-item.flagged::after { content: "🚩"; position: absolute; top: -6px; right: -4px; font-size: 10px; }
+        .score-screen { display: none; width: 100%; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .score-num { text-align: center; font-size: 44px; font-weight: bold; color: #3182ce; margin: 20px 0; }
+        .review-item { background: #f8f9fa; border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px; margin-bottom: 15px; text-align: left; font-family: Consolas, Monaco, 'Courier New', Courier, monospace, sans-serif; }
+        .review-q { font-weight: bold; margin-bottom: 8px; }
+        .review-status-correct { color: #38a169; font-weight: bold; }
+        .review-status-incorrect { color: #e53e3e; font-weight: bold; }
+        .review-ans { font-size: 14px; margin: 4px 0; }
+        .review-rationale { font-size: 14px; background: #fff; padding: 10px; border-radius: 4px; margin-top: 8px; border-left: 3px solid #3182ce; color: #4a5568; }
+        .report-area { width: 100%; height: 200px; font-family: monospace; padding: 10px; box-sizing: border-box; margin-top: 15px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f8fafc; }
+        .toast { display: none; position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background-color: #333; color: #fff; padding: 12px 24px; border-radius: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); font-size: 15px; z-index: 1000; opacity: 0; transition: opacity 0.3s ease; }
+    </style>
+</head>
+<body>
+
+<div id="toast-message" class="toast"></div>
+
+<div id="start-container" class="start-screen">
+    <div class="start-title" id="title-display">プログラミング能力検定 Python3 レベル3 演習システム</div>
+    <div class="start-info" id="description-display"></div>
+    
+    <div style="margin-bottom: 25px; text-align: center;">
+        <div style="background: #f8fafc; padding: 15px; border-radius: 6px; border: 1px solid #e2e8f0; display: inline-block; text-align: left; margin: 5px;">
+            <label for="question-count-select" style="font-weight: bold; margin-right: 10px; color: #475569;">出題問題数:</label>
+            <select id="question-count-select" style="padding: 8px 16px; font-size: 15px; border-radius: 6px; border: 1px solid #cbd5e1; background: white; cursor: pointer;">
+                <option value="all" selected>全問出題</option>
+                <option value="10">10問</option>
+                <option value="20">20問</option>
+                <option value="30">30問</option>
+                <option value="50">50問</option>
+            </select>
+        </div>
+        
+        <div id="category-select-container" style="background: #f8fafc; padding: 15px; border-radius: 6px; border: 1px solid #e2e8f0; display: none; text-align: left; margin: 5px;">
+            <label for="category-select" style="font-weight: bold; margin-right: 10px; color: #475569;">出題カテゴリ:</label>
+            <select id="category-select" style="padding: 8px 16px; font-size: 15px; border-radius: 6px; border: 1px solid #cbd5e1; background: white; cursor: pointer;">
+                <option value="all" selected>全カテゴリ</option>
+            </select>
+        </div>
+    </div>
+    <br>
+    <button class="nav-btn submit-btn" style="width: 100%; font-size: 18px; background-color: #1e3a8a;" onclick="startExam()">演習を開始する</button>
+</div>
+
+<div class="container" id="exam-container" style="display: none;">
+    <div class="main-panel">
+        <div class="header-area">
+            <h1 id="progress">問題 1 / --</h1>
+            <div class="timer-display" id="timer">00:00</div>
+        </div>
+
+        <div class="question-box">
+            <div id="category-display" class="category-tag">【カテゴリ】</div>
+            <div class="question" id="question-text">読み込み中...</div>
+            <div id="options-container"></div>
+            <div id="instant-feedback" class="feedback-panel"></div>
+        </div>
+
+        <div class="control-box">
+            <button class="nav-btn" onclick="prevQuestion()">前の問題へ</button>
+            <button class="flag-btn" id="flag-button" onclick="toggleFlag()">🚩 あとで確認</button>
+            <button class="nav-btn" id="next-button" onclick="nextQuestion()">次の問題へ</button>
+        </div>
+    </div>
+
+    <div class="side-panel" id="sidebar-panel">
+        <div class="palette-title">問題一覧</div>
+        <div class="palette-grid" id="palette-grid"></div>
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; width: 100%; margin: 10px 0;">
+        <button class="nav-btn submit-btn" id="finish-btn" style="width: 100%; margin: 0;" onclick="submitExam(false)">演習を終了して採点</button>
+    </div>
+</div>
+
+<div class="container" id="score-container" style="display: none;">
+    <div class="score-screen" style="display: block;">
+        <h1>演習結果・レポート発表</h1>
+        <div class="score-num" id="final-score">0 / --</div>
+        <p style="text-align: center; color: #4a5568;">お疲れ様でした！解説の確認と、AIメンターへのレポートコピーが可能です。</p>
+        
+        <button class="nav-btn" style="background-color: #3182ce; width: 100%; padding: 12px; margin-bottom: 10px;" onclick="copyReport()">レポートをクリップボードにコピー</button>
+        <textarea id="report-text" class="report-area" readonly></textarea>
+
+        <h2>正誤と解説の確認</h2>
+        <div id="review-list"></div>
+
+        <button class="nav-btn" onclick="location.reload()" style="background-color: #718096; width: 100%; padding: 12px; margin-top: 20px;">もう一度最初から挑戦する</button>
+    </div>
+</div>
+
+<script type="application/json" id="raw-config">{"mode":"mock","timeLimit":40,"layout":"grid"}</script>
+<script type="application/json" id="raw-questions">[{"id":"PROKEN3_PY_001","category":"FUNC_BASIC","question":"以下の出力結果になるプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>8","options":[{"text":"def add_num(a, b):<br>    return a + b<br><br>print(add_num(3, 5))","isCorrect":true,"rationale":"・returnで値を返すコード：関数を呼び出した側へ計算結果を正しく返しているため正解です。<br>・ans = a + b としているコード：値を返すための return がないため、呼び出し側は None になってしまいます。<br>・インデントがないコード：関数のブロックが正しく認識されず、文法エラーになります。<br>・printを関数内で行うコード：出力自体は8になりますが、関数をprintで囲んで呼び出すと None も出力されてしまうため不適当です。"},{"text":"def add_num(a, b):<br>    ans = a + b<br><br>print(add_num(3, 5))","isCorrect":false,"rationale":"・returnで値を返すコード：関数を呼び出した側へ計算結果を正しく返しているため正解です。<br>・ans = a + b としているコード：値を返すための return がないため、呼び出し側は None になってしまいます。<br>・インデントがないコード：関数のブロックが正しく認識されず、文法エラーになります。<br>・printを関数内で行うコード：出力自体は8になりますが、関数をprintで囲んで呼び出すと None も出力されてしまうため不適当です。"},{"text":"def add_num(a, b):<br>return a + b<br><br>print(add_num(3, 5))","isCorrect":false,"rationale":"・returnで値を返すコード：関数を呼び出した側へ計算結果を正しく返しているため正解です。<br>・ans = a + b としているコード：値を返すための return がないため、呼び出し側は None になってしまいます。<br>・インデントがないコード：関数のブロックが正しく認識されず、文法エラーになります。<br>・printを関数内で行うコード：出力自体は8になりますが、関数をprintで囲んで呼び出すと None も出力されてしまうため不適当です。"},{"text":"def add_num(a, b):<br>    print(a + b)<br><br>add_num(3, 5)","isCorrect":false,"rationale":"・returnで値を返すコード：関数を呼び出した側へ計算結果を正しく返しているため正解です。<br>・ans = a + b としているコード：値を返すための return がないため、呼び出し側は None になってしまいます。<br>・インデントがないコード：関数のブロックが正しく認識されず、文法エラーになります。<br>・printを関数内で行うコード：出力自体は8になりますが、関数をprintで囲んで呼び出すと None も出力されてしまうため不適当です。"}]},{"id":"PROKEN3_PY_002","category":"IF_BRANCH","question":"変数 score が 80 のとき、「合格」と出力されるプログラムを選択しなさい。<br><br>【出力結果】<br>合格","options":[{"text":"score = 80<br>if score >= 80:<br>    print(\"合格\")","isCorrect":true,"rationale":"・>= を使ったコード：80以上という条件を満たし、インデントも正しいため正解です。<br>・> を使ったコード：80より大きい場合となるため、80は含まれず出力されません。<br>・コロンのないコード：if文の末尾にコロン（:）がないため文法エラーになります。<br>・インデントのないコード：printの前にインデントがないため文法エラーになります。"},{"text":"score = 80<br>if score > 80:<br>    print(\"合格\")","isCorrect":false,"rationale":"・>= を使ったコード：80以上という条件を満たし、インデントも正しいため正解です。<br>・> を使ったコード：80より大きい場合となるため、80は含まれず出力されません。<br>・コロンのないコード：if文の末尾にコロン（:）がないため文法エラーになります。<br>・インデントのないコード：printの前にインデントがないため文法エラーになります。"},{"text":"score = 80<br>if score == 80<br>    print(\"合格\")","isCorrect":false,"rationale":"・>= を使ったコード：80以上という条件を満たし、インデントも正しいため正解です。<br>・> を使ったコード：80より大きい場合となるため、80は含まれず出力されません。<br>・コロンのないコード：if文の末尾にコロン（:）がないため文法エラーになります。<br>・インデントのないコード：printの前にインデントがないため文法エラーになります。"},{"text":"score = 80<br>if score <= 80:<br>print(\"合格\")","isCorrect":false,"rationale":"・>= を使ったコード：80以上という条件を満たし、インデントも正しいため正解です。<br>・> を使ったコード：80より大きい場合となるため、80は含まれず出力されません。<br>・コロンのないコード：if文の末尾にコロン（:）がないため文法エラーになります。<br>・インデントのないコード：printの前にインデントがないため文法エラーになります。"}]},{"id":"PROKEN3_PY_003","category":"LOOP_TOTAL","question":"以下の出力結果になるプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>0<br>1<br>2","options":[{"text":"for i in range(3):<br>    print(i)","isCorrect":true,"rationale":"・range(3)を使ったコード：0から始まって3未満（0, 1, 2）まで繰り返すため正解です。<br>・range(1, 3)のコード：1から2までの繰り返しになり、0が出力されません。<br>・range(4)のコード：0から3までの繰り返しになり、3まで出力されてしまいます。<br>・while文のコード：printのインデントがないため文法エラーになります。"},{"text":"for i in range(1, 3):<br>    print(i)","isCorrect":false,"rationale":"・range(3)を使ったコード：0から始まって3未満（0, 1, 2）まで繰り返すため正解です。<br>・range(1, 3)のコード：1から2までの繰り返しになり、0が出力されません。<br>・range(4)のコード：0から3までの繰り返しになり、3まで出力されてしまいます。<br>・while文のコード：printのインデントがないため文法エラーになります。"},{"text":"for i in range(4):<br>    print(i)","isCorrect":false,"rationale":"・range(3)を使ったコード：0から始まって3未満（0, 1, 2）まで繰り返すため正解です。<br>・range(1, 3)のコード：1から2までの繰り返しになり、0が出力されません。<br>・range(4)のコード：0から3までの繰り返しになり、3まで出力されてしまいます。<br>・while文のコード：printのインデントがないため文法エラーになります。"},{"text":"i = 0<br>while i < 3:<br>print(i)<br>i += 1","isCorrect":false,"rationale":"・range(3)を使ったコード：0から始まって3未満（0, 1, 2）まで繰り返すため正解です。<br>・range(1, 3)のコード：1から2までの繰り返しになり、0が出力されません。<br>・range(4)のコード：0から3までの繰り返しになり、3まで出力されてしまいます。<br>・while文のコード：printのインデントがないため文法エラーになります。"}]},{"id":"PROKEN3_PY_004","category":"LIST_OPER","question":"以下の出力結果になるプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>りんご","options":[{"text":"fruits = [\"ばなな\", \"りんご\", \"みかん\"]<br>print(fruits[1])","isCorrect":true,"rationale":"・インデックスに1を指定したコード：リストは0番目から数えるため、1番目の要素である「りんご」が正しく取得できて正解です。<br>・2を指定したコード：2番目の要素である「みかん」が出力されます。<br>・0を指定したコード：0番目の要素である「ばなな」が出力されます。<br>・文字列を指定したコード：リストの添字に文字列を入れることはできないためエラーになります。"},{"text":"fruits = [\"ばなな\", \"りんご\", \"みかん\"]<br>print(fruits[2])","isCorrect":false,"rationale":"・インデックスに1を指定したコード：リストは0番目から数えるため、1番目の要素である「りんご」が正しく取得できて正解です。<br>・2を指定したコード：2番目の要素である「みかん」が出力されます。<br>・0を指定したコード：0番目の要素である「ばなな」が出力されます。<br>・文字列を指定したコード：リストの添字に文字列を入れることはできないためエラーになります。"},{"text":"fruits = [\"ばなな\", \"りんご\", \"みかん\"]<br>print(fruits[0])","isCorrect":false,"rationale":"・インデックスに1を指定したコード：リストは0番目から数えるため、1番目の要素である「りんご」が正しく取得できて正解です。<br>・2を指定したコード：2番目の要素である「みかん」が出力されます。<br>・0を指定したコード：0番目の要素である「ばなな」が出力されます。<br>・文字列を指定したコード：リストの添字に文字列を入れることはできないためエラーになります。"},{"text":"fruits = [\"ばなな\", \"りんご\", \"みかん\"]<br>print(fruits[\"りんご\"])","isCorrect":false,"rationale":"・インデックスに1を指定したコード：リストは0番目から数えるため、1番目の要素である「りんご」が正しく取得できて正解です。<br>・2を指定したコード：2番目の要素である「みかん」が出力されます。<br>・0を指定したコード：0番目の要素である「ばなな」が出力されます。<br>・文字列を指定したコード：リストの添字に文字列を入れることはできないためエラーになります。"}]},{"id":"PROKEN3_PY_005","category":"FUNC_BASIC","question":"以下の出力結果になるプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>合計は15です","options":[{"text":"def show_total(a, b):<br>    total = a + b<br>    print(\"合計は\" + str(total) + \"です\")<br><br>show_total(7, 8)","isCorrect":true,"rationale":"・str(total)で型変換しているコード：数値と文字列を正しく連結して出力できているため正解です。<br>・型変換をしていないコード：文字列と数値をそのまま「+」で連結しようとして型エラーになります。<br>・printが関数の外にあるコード：インデントミスにより、変数 total が関数外で参照できずエラーになります。<br>・returnしているコード：文字列を返すだけで画面への出力が行われません。"},{"text":"def show_total(a, b):<br>    total = a + b<br>    print(\"合計は\" + total + \"です\")<br><br>show_total(7, 8)","isCorrect":false,"rationale":"・str(total)で型変換しているコード：数値と文字列を正しく連結して出力できているため正解です。<br>・型変換をしていないコード：文字列と数値をそのまま「+」で連結しようとして型エラーになります。<br>・printが関数の外にあるコード：インデントミスにより、変数 total が関数外で参照できずエラーになります。<br>・returnしているコード：文字列を返すだけで画面への出力が行われません。"},{"text":"def show_total(a, b):<br>    total = a + b<br>print(\"合計は\" + str(total) + \"です\")<br><br>show_total(7, 8)","isCorrect":false,"rationale":"・str(total)で型変換しているコード：数値と文字列を正しく連結して出力できているため正解です。<br>・型変換をしていないコード：文字列と数値をそのまま「+」で連結しようとして型エラーになります。<br>・printが関数の外にあるコード：インデントミスにより、変数 total が関数外で参照できずエラーになります。<br>・returnしているコード：文字列を返すだけで画面への出力が行われません。"},{"text":"def show_total(a, b):<br>    total = a + b<br>    return \"合計は\" + str(total) + \"です\"","isCorrect":false,"rationale":"・str(total)で型変換しているコード：数値と文字列を正しく連結して出力できているため正解です。<br>・型変換をしていないコード：文字列と数値をそのまま「+」で連結しようとして型エラーになります。<br>・printが関数の外にあるコード：インデントミスにより、変数 total が関数外で参照できずエラーになります。<br>・returnしているコード：文字列を返すだけで画面への出力が行われません。"}]},{"id":"PROKEN3_PY_006","category":"IF_BRANCH","question":"変数 num の値が奇数なら「奇数」、偶数なら「偶数」と出力するプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>奇数","options":[{"text":"num = 7<br>if num % 2 != 0:<br>    print(\"奇数\")<br>else:<br>    print(\"偶数\")","isCorrect":true,"rationale":"・% 2 != 0 を使ったコード：2で割った余りが0ではない（＝奇数）という条件が正しく成立するため正解です。<br>・== 0 を使ったコード：偶数のときに「奇数」と出力されてしまうため逆になります。<br>・/ 2 を使ったコード：割り算の商を計算しており、余りの判定になっていません。<br>・インデントがないコード：ifとelseの中身のインデントが崩れているため文法エラーになります。"},{"text":"num = 7<br>if num % 2 == 0:<br>    print(\"奇数\")<br>else:<br>    print(\"偶数\")","isCorrect":false,"rationale":"・% 2 != 0 を使ったコード：2で割った余りが0ではない（＝奇数）という条件が正しく成立するため正解です。<br>・== 0 を使ったコード：偶数のときに「奇数」と出力されてしまうため逆になります。<br>・/ 2 を使ったコード：割り算の商を計算しており、余りの判定になっていません。<br>・インデントがないコード：ifとelseの中身のインデントが崩れているため文法エラーになります。"},{"text":"num = 7<br>if num / 2 == 1:<br>    print(\"奇数\")<br>else:<br>    print(\"偶数\")","isCorrect":false,"rationale":"・% 2 != 0 を使ったコード：2で割った余りが0ではない（＝奇数）という条件が正しく成立するため正解です。<br>・== 0 を使ったコード：偶数のときに「奇数」と出力されてしまうため逆になります。<br>・/ 2 を使ったコード：割り算の商を計算しており、余りの判定になっていません。<br>・インデントがないコード：ifとelseの中身のインデントが崩れているため文法エラーになります。"},{"text":"num = 7<br>if num % 2 != 0:<br>print(\"奇数\")<br>else:<br>print(\"偶数\")","isCorrect":false,"rationale":"・% 2 != 0 を使ったコード：2で割った余りが0ではない（＝奇数）という条件が正しく成立するため正解です。<br>・== 0 を使ったコード：偶数のときに「奇数」と出力されてしまうため逆になります。<br>・/ 2 を使ったコード：割り算の商を計算しており、余りの判定になっていません。<br>・インデントがないコード：ifとelseの中身のインデントが崩れているため文法エラーになります。"}]},{"id":"PROKEN3_PY_007","category":"LOOP_TOTAL","question":"以下の出力結果になるプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>5<br>4<br>3","options":[{"text":"for i in range(5, 2, -1):<br>    print(i)","isCorrect":true,"rationale":"・range(5, 2, -1)のコード：5から始まって2より大きい間、1ずつ減らす（5, 4, 3）ため正解です。<br>・range(5, 3, -1)のコード：3より大きい間となるため、5と4しか出力されません。<br>・引数が2つのコード：減少させるステップ数（-1）がないため、ループが実行されません。<br>・range(3, 6)のコード：3から5まで増えるループになり、出力順が逆になります。"},{"text":"for i in range(5, 3, -1):<br>    print(i)","isCorrect":false,"rationale":"・range(5, 2, -1)のコード：5から始まって2より大きい間、1ずつ減らす（5, 4, 3）ため正解です。<br>・range(5, 3, -1)のコード：3より大きい間となるため、5と4しか出力されません。<br>・引数が2つのコード：減少させるステップ数（-1）がないため、ループが実行されません。<br>・range(3, 6)のコード：3から5まで増えるループになり、出力順が逆になります。"},{"text":"for i in range(5, 2):<br>    print(i)","isCorrect":false,"rationale":"・range(5, 2, -1)のコード：5から始まって2より大きい間、1ずつ減らす（5, 4, 3）ため正解です。<br>・range(5, 3, -1)のコード：3より大きい間となるため、5と4しか出力されません。<br>・引数が2つのコード：減少させるステップ数（-1）がないため、ループが実行されません。<br>・range(3, 6)のコード：3から5まで増えるループになり、出力順が逆になります。"},{"text":"for i in range(3, 6):<br>    print(i)","isCorrect":false,"rationale":"・range(5, 2, -1)のコード：5から始まって2より大きい間、1ずつ減らす（5, 4, 3）ため正解です。<br>・range(5, 3, -1)のコード：3より大きい間となるため、5と4しか出力されません。<br>・引数が2つのコード：減少させるステップ数（-1）がないため、ループが実行されません。<br>・range(3, 6)のコード：3から5まで増えるループになり、出力順が逆になります。"}]},{"id":"PROKEN3_PY_008","category":"LIST_OPER","question":"以下の出力結果になるプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>[10, 20, 30, 40]","options":[{"text":"data = [10, 20, 30]<br>data.append(40)<br>print(data)","isCorrect":true,"rationale":"・appendを使ったコード：リストの末尾に要素を正しく追加できるため正解です。<br>・addを使ったコード：Pythonのリストには add というメソッドは存在しないためエラーになります。<br>・関数のように呼び出しているコード：append単体では呼び出せないためエラーになります。<br>・リストを追加しているコード：[10, 20, 30, [40]] という二次元リストになってしまいます。"},{"text":"data = [10, 20, 30]<br>data.add(40)<br>print(data)","isCorrect":false,"rationale":"・appendを使ったコード：リストの末尾に要素を正しく追加できるため正解です。<br>・addを使ったコード：Pythonのリストには add というメソッドは存在しないためエラーになります。<br>・関数のように呼び出しているコード：append単体では呼び出せないためエラーになります。<br>・リストを追加しているコード：[10, 20, 30, [40]] という二次元リストになってしまいます。"},{"text":"data = [10, 20, 30]<br>data = append(40)<br>print(data)","isCorrect":false,"rationale":"・appendを使ったコード：リストの末尾に要素を正しく追加できるため正解です。<br>・addを使ったコード：Pythonのリストには add というメソッドは存在しないためエラーになります。<br>・関数のように呼び出しているコード：append単体では呼び出せないためエラーになります。<br>・リストを追加しているコード：[10, 20, 30, [40]] という二次元リストになってしまいます。"},{"text":"data = [10, 20, 30]<br>data.append([40])<br>print(data)","isCorrect":false,"rationale":"・appendを使ったコード：リストの末尾に要素を正しく追加できるため正解です。<br>・addを使ったコード：Pythonのリストには add というメソッドは存在しないためエラーになります。<br>・関数のように呼び出しているコード：append単体では呼び出せないためエラーになります。<br>・リストを追加しているコード：[10, 20, 30, [40]] という二次元リストになってしまいます。"}]},{"id":"PROKEN3_PY_009","category":"FUNC_BASIC","question":"以下の出力結果になるプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>16","options":[{"text":"def square(x):<br>    return x * x<br><br>ans = square(4)<br>print(ans)","isCorrect":true,"rationale":"・値をreturnしてprintしているコード：計算結果を戻り値として変数 ans に代入し、それを表示しているので正解です。<br>・関数内でprintしているコード：関数内で16が出力された後、戻り値がないため ans に None が入り、もう一度 None が出力されます。<br>・printがないコード：計算は行われますが、画面に結果が出力されません。<br>・引数がないコード：関数定義に引数がないため、呼び出し時にエラーになります。"},{"text":"def square(x):<br>    print(x * x)<br><br>ans = square(4)<br>print(ans)","isCorrect":false,"rationale":"・値をreturnしてprintしているコード：計算結果を戻り値として変数 ans に代入し、それを表示しているので正解です。<br>・関数内でprintしているコード：関数内で16が出力された後、戻り値がないため ans に None が入り、もう一度 None が出力されます。<br>・printがないコード：計算は行われますが、画面に結果が出力されません。<br>・引数がないコード：関数定義に引数がないため、呼び出し時にエラーになります。"},{"text":"def square(x):<br>    return x * x<br><br>square(4)","isCorrect":false,"rationale":"・値をreturnしてprintしているコード：計算結果を戻り値として変数 ans に代入し、それを表示しているので正解です。<br>・関数内でprintしているコード：関数内で16が出力された後、戻り値がないため ans に None が入り、もう一度 None が出力されます。<br>・printがないコード：計算は行われますが、画面に結果が出力されません。<br>・引数がないコード：関数定義に引数がないため、呼び出し時にエラーになります。"},{"text":"def square():<br>    return x * x<br><br>ans = square(4)","isCorrect":false,"rationale":"・値をreturnしてprintしているコード：計算結果を戻り値として変数 ans に代入し、それを表示しているので正解です。<br>・関数内でprintしているコード：関数内で16が出力された後、戻り値がないため ans に None が入り、もう一度 None が出力されます。<br>・printがないコード：計算は行われますが、画面に結果が出力されません。<br>・引数がないコード：関数定義に引数がないため、呼び出し時にエラーになります。"}]},{"id":"PROKEN3_PY_010","category":"IF_BRANCH","question":"変数 age が 20 のとき、「大人」と出力し、そうでないときは「子供」と出力するプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>大人","options":[{"text":"age = 20<br>if age >= 20:<br>    print(\"大人\")<br>else:<br>    print(\"子供\")","isCorrect":true,"rationale":"・標準的なif-elseのコード：条件式とインデントがすべて正しいため正解です。<br>・elifに条件がないコード：elifを使う場合は条件式が必須なため文法エラーになります。<br>・インデントがないコード：処理ブロックのインデントがないためエラーになります。<br>・> を使ったコード：20より大きい場合となるため、20丁度のときは「子供」と出力されてしまいます。"},{"text":"age = 20<br>if age >= 20:<br>    print(\"大人\")<br>elif:<br>    print(\"子供\")","isCorrect":false,"rationale":"・標準的なif-elseのコード：条件式とインデントがすべて正しいため正解です。<br>・elifに条件がないコード：elifを使う場合は条件式が必須なため文法エラーになります。<br>・インデントがないコード：処理ブロックのインデントがないためエラーになります。<br>・> を使ったコード：20より大きい場合となるため、20丁度のときは「子供」と出力されてしまいます。"},{"text":"age = 20<br>if age >= 20:<br>print(\"大人\")<br>else:<br>print(\"子供\")","isCorrect":false,"rationale":"・標準的なif-elseのコード：条件式とインデントがすべて正しいため正解です。<br>・elifに条件がないコード：elifを使う場合は条件式が必須なため文法エラーになります。<br>・インデントがないコード：処理ブロックのインデントがないためエラーになります。<br>・> を使ったコード：20より大きい場合となるため、20丁度のときは「子供」と出力されてしまいます。"},{"text":"age = 20<br>if age > 20:<br>    print(\"大人\")<br>else:<br>    print(\"子供\")","isCorrect":false,"rationale":"・標準的なif-elseのコード：条件式とインデントがすべて正しいため正解です。<br>・elifに条件がないコード：elifを使う場合は条件式が必須なため文法エラーになります。<br>・インデントがないコード：処理ブロックのインデントがないためエラーになります。<br>・> を使ったコード：20より大きい場合となるため、20丁度のときは「子供」と出力されてしまいます。"}]},{"id":"PROKEN3_PY_011","category":"LOOP_TOTAL","question":"以下の出力結果になるプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>1<br>2<br>3","options":[{"text":"i = 1<br>while i <= 3:<br>    print(i)<br>    i += 1","isCorrect":true,"rationale":"・条件と更新が正しいコード：iが3以下の間ループし、毎回1ずつ増えるため正解です。<br>・< 3 としたコード：iが3のときにループが終わるため、3が出力されません。<br>・iの更新がないコード：iの値が1のまま変化せず、無限ループになってしまいます。<br>・インデントがずれているコード：printがwhileの外に出てしまい、ループが終了した後の4しか出力されません。"},{"text":"i = 1<br>while i < 3:<br>    print(i)<br>    i += 1","isCorrect":false,"rationale":"・条件と更新が正しいコード：iが3以下の間ループし、毎回1ずつ増えるため正解です。<br>・< 3 としたコード：iが3のときにループが終わるため、3が出力されません。<br>・iの更新がないコード：iの値が1のまま変化せず、無限ループになってしまいます。<br>・インデントがずれているコード：printがwhileの外に出てしまい、ループが終了した後の4しか出力されません。"},{"text":"i = 1<br>while i <= 3:<br>    print(i)","isCorrect":false,"rationale":"・条件と更新が正しいコード：iが3以下の間ループし、毎回1ずつ増えるため正解です。<br>・< 3 としたコード：iが3のときにループが終わるため、3が出力されません。<br>・iの更新がないコード：iの値が1のまま変化せず、無限ループになってしまいます。<br>・インデントがずれているコード：printがwhileの外に出てしまい、ループが終了した後の4しか出力されません。"},{"text":"i = 1<br>while i <= 3:<br>i += 1<br>print(i)","isCorrect":false,"rationale":"・条件と更新が正しいコード：iが3以下の間ループし、毎回1ずつ増えるため正解です。<br>・< 3 としたコード：iが3のときにループが終わるため、3が出力されません。<br>・iの更新がないコード：iの値が1のまま変化せず、無限ループになってしまいます。<br>・インデントがずれているコード：printがwhileの外に出てしまい、ループが終了した後の4しか出力されません。"}]},{"id":"PROKEN3_PY_012","category":"LIST_OPER","question":"以下の出力結果になるプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>3","options":[{"text":"data = [5, 8, 2]<br>print(len(data))","isCorrect":true,"rationale":"・len関数を使ったコード：リストの要素数を正しく取得して出力しているため正解です。<br>・メソッド形式のコード：lenはリストのメソッドではないためエラーになります。<br>・count関数を使ったコード：Pythonに count() という組み込み関数は存在しないためエラーになります。<br>・引数のないcountメソッド：リストのcountメソッドは特定の要素を数えるものなので、引数がないとエラーになります。"},{"text":"data = [5, 8, 2]<br>print(data.len())","isCorrect":false,"rationale":"・len関数を使ったコード：リストの要素数を正しく取得して出力しているため正解です。<br>・メソッド形式のコード：lenはリストのメソッドではないためエラーになります。<br>・count関数を使ったコード：Pythonに count() という組み込み関数は存在しないためエラーになります。<br>・引数のないcountメソッド：リストのcountメソッドは特定の要素を数えるものなので、引数がないとエラーになります。"},{"text":"data = [5, 8, 2]<br>print(count(data))","isCorrect":false,"rationale":"・len関数を使ったコード：リストの要素数を正しく取得して出力しているため正解です。<br>・メソッド形式のコード：lenはリストのメソッドではないためエラーになります。<br>・count関数を使ったコード：Pythonに count() という組み込み関数は存在しないためエラーになります。<br>・引数のないcountメソッド：リストのcountメソッドは特定の要素を数えるものなので、引数がないとエラーになります。"},{"text":"data = [5, 8, 2]<br>print(data.count())","isCorrect":false,"rationale":"・len関数を使ったコード：リストの要素数を正しく取得して出力しているため正解です。<br>・メソッド形式のコード：lenはリストのメソッドではないためエラーになります。<br>・count関数を使ったコード：Pythonに count() という組み込み関数は存在しないためエラーになります。<br>・引数のないcountメソッド：リストのcountメソッドは特定の要素を数えるものなので、引数がないとエラーになります。"}]},{"id":"PROKEN3_PY_013","category":"FUNC_BASIC","question":"以下の出力結果になるプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>Hello, Alice","options":[{"text":"def greet(name):<br>    return \"Hello, \" + name<br><br>msg = greet(\"Alice\")<br>print(msg)","isCorrect":true,"rationale":"・正しく引数を渡しているコード：文字列の連結と戻り値の処理が適切に行われているため正解です。<br>・引数を渡していないコード：関数呼び出し時に引数が必要なのに渡していないためエラーになります。<br>・関数内と外で2回printしているコード：関数内で出力された後、外側で None が出力されます。<br>・定義の直後にprintしているコード：変数 msg が定義される前に print しようとしているためエラーになります。"},{"text":"def greet(name):<br>    return \"Hello, \" + name<br><br>msg = greet()<br>print(msg)","isCorrect":false,"rationale":"・正しく引数を渡しているコード：文字列の連結と戻り値の処理が適切に行われているため正解です。<br>・引数を渡していないコード：関数呼び出し時に引数が必要なのに渡していないためエラーになります。<br>・関数内と外で2回printしているコード：関数内で出力された後、外側で None が出力されます。<br>・定義の直後にprintしているコード：変数 msg が定義される前に print しようとしているためエラーになります。"},{"text":"def greet(name):<br>    print(\"Hello, \" + name)<br><br>msg = greet(\"Alice\")<br>print(msg)","isCorrect":false,"rationale":"・正しく引数を渡しているコード：文字列の連結と戻り値の処理が適切に行われているため正解です。<br>・引数を渡していないコード：関数呼び出し時に引数が必要なのに渡していないためエラーになります。<br>・関数内と外で2回printしているコード：関数内で出力された後、外側で None が出力されます。<br>・定義の直後にprintしているコード：変数 msg が定義される前に print しようとしているためエラーになります。"},{"text":"def greet(name):<br>  return \"Hello, \" + name<br>print(msg)","isCorrect":false,"rationale":"・正しく引数を渡しているコード：文字列の連結と戻り値の処理が適切に行われているため正解です。<br>・引数を渡していないコード：関数呼び出し時に引数が必要なのに渡していないためエラーになります。<br>・関数内と外で2回printしているコード：関数内で出力された後、外側で None が出力されます。<br>・定義の直後にprintしているコード：変数 msg が定義される前に print しようとしているためエラーになります。"}]},{"id":"PROKEN3_PY_014","category":"IF_BRANCH","question":"変数 x の値が 0 より大きければ「正」、0 未満なら「負」、それ以外は「ゼロ」と出力するプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>ゼロ","options":[{"text":"x = 0<br>if x > 0:<br>    print(\"正\")<br>elif x < 0:<br>    print(\"負\")<br>else:<br>    print(\"ゼロ\")","isCorrect":true,"rationale":"・elifを使った多分岐コード：すべての条件が網羅され、x=0のときにelseに進むため正解です。<br>・ifを2回並べたコード：1つ目のifの後、2つ目のif-elseが独立して実行されるため、「負」ではない場合に「ゼロ」が出力されてしまいます。<br>・elseに条件を書いたコード：elseの直後に条件式を書くことはできないため文法エラーになります。<br>・elseがないコード：x=0のときにどの条件にも引っかからず、何も出力されません。"},{"text":"x = 0<br>if x > 0:<br>    print(\"正\")<br>if x < 0:<br>    print(\"負\")<br>else:<br>    print(\"ゼロ\")","isCorrect":false,"rationale":"・elifを使った多分岐コード：すべての条件が網羅され、x=0のときにelseに進むため正解です。<br>・ifを2回並べたコード：1つ目のifの後、2つ目のif-elseが独立して実行されるため、「負」ではない場合に「ゼロ」が出力されてしまいます。<br>・elseに条件を書いたコード：elseの直後に条件式を書くことはできないため文法エラーになります。<br>・elseがないコード：x=0のときにどの条件にも引っかからず、何も出力されません。"},{"text":"x = 0<br>if x > 0:<br>    print(\"正\")<br>else x < 0:<br>    print(\"負\")<br>else:<br>    print(\"ゼロ\")","isCorrect":false,"rationale":"・elifを使った多分岐コード：すべての条件が網羅され、x=0のときにelseに進むため正解です。<br>・ifを2回並べたコード：1つ目のifの後、2つ目のif-elseが独立して実行されるため、「負」ではない場合に「ゼロ」が出力されてしまいます。<br>・elseに条件を書いたコード：elseの直後に条件式を書くことはできないため文法エラーになります。<br>・elseがないコード：x=0のときにどの条件にも引っかからず、何も出力されません。"},{"text":"x = 0<br>if x > 0:<br>    print(\"正\")<br>elif x < 0:<br>    print(\"負\")","isCorrect":false,"rationale":"・elifを使った多分岐コード：すべての条件が網羅され、x=0のときにelseに進むため正解です。<br>・ifを2回並べたコード：1つ目のifの後、2つ目のif-elseが独立して実行されるため、「負」ではない場合に「ゼロ」が出力されてしまいます。<br>・elseに条件を書いたコード：elseの直後に条件式を書くことはできないため文法エラーになります。<br>・elseがないコード：x=0のときにどの条件にも引っかからず、何も出力されません。"}]},{"id":"PROKEN3_PY_015","category":"LOOP_TOTAL","question":"以下の出力結果になるプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>2<br>4","options":[{"text":"for i in range(2, 6, 2):<br>    print(i)","isCorrect":true,"rationale":"・range(2, 6, 2)のコード：2から始まって6未満まで2ずつ増える（2, 4）ため正解です。<br>・range(2, 5, 2)のコード：5未満となるため2しか出力されません。<br>・ステップ数のないコード：1ずつ増えるため、2, 3, 4, 5 とすべて出力されてしまいます。<br>・4から始まるコード：開始値が4になっているため、2が出力されません。"},{"text":"for i in range(2, 5, 2):<br>    print(i)","isCorrect":false,"rationale":"・range(2, 6, 2)のコード：2から始まって6未満まで2ずつ増える（2, 4）ため正解です。<br>・range(2, 5, 2)のコード：5未満となるため2しか出力されません。<br>・ステップ数のないコード：1ずつ増えるため、2, 3, 4, 5 とすべて出力されてしまいます。<br>・4から始まるコード：開始値が4になっているため、2が出力されません。"},{"text":"for i in range(2, 6):<br>    print(i)","isCorrect":false,"rationale":"・range(2, 6, 2)のコード：2から始まって6未満まで2ずつ増える（2, 4）ため正解です。<br>・range(2, 5, 2)のコード：5未満となるため2しか出力されません。<br>・ステップ数のないコード：1ずつ増えるため、2, 3, 4, 5 とすべて出力されてしまいます。<br>・4から始まるコード：開始値が4になっているため、2が出力されません。"},{"text":"for i in range(4, 6, 2):<br>    print(i)","isCorrect":false,"rationale":"・range(2, 6, 2)のコード：2から始まって6未満まで2ずつ増える（2, 4）ため正解です。<br>・range(2, 5, 2)のコード：5未満となるため2しか出力されません。<br>・ステップ数のないコード：1ずつ増えるため、2, 3, 4, 5 とすべて出力されてしまいます。<br>・4から始まるコード：開始値が4になっているため、2が出力されません。"}]},{"id":"PROKEN3_PY_016","category":"LIST_OPER","question":"以下の出力結果になるプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>[1, 3]","options":[{"text":"nums = [1, 2, 3]<br>nums.pop(1)<br>print(nums)","isCorrect":true,"rationale":"・pop(1)を使ったコード：インデックス1番目の要素（2）を削除するため、[1, 3]となり正解です。<br>・remove(1)を使ったコード：値としての「1」が消えるため、[2, 3]になってしまいます。<br>・deleteを使ったコード：リストに delete というメソッドはないためエラーになります。<br>・pop(2)を使ったコード：インデックス2番目の要素（3）が消えるため、[1, 2]になってしまいます。"},{"text":"nums = [1, 2, 3]<br>nums.remove(1)<br>print(nums)","isCorrect":false,"rationale":"・pop(1)を使ったコード：インデックス1番目の要素（2）を削除するため、[1, 3]となり正解です。<br>・remove(1)を使ったコード：値としての「1」が消えるため、[2, 3]になってしまいます。<br>・deleteを使ったコード：リストに delete というメソッドはないためエラーになります。<br>・pop(2)を使ったコード：インデックス2番目の要素（3）が消えるため、[1, 2]になってしまいます。"},{"text":"nums = [1, 2, 3]<br>nums.delete(1)<br>print(nums)","isCorrect":false,"rationale":"・pop(1)を使ったコード：インデックス1番目の要素（2）を削除するため、[1, 3]となり正解です。<br>・remove(1)を使ったコード：値としての「1」が消えるため、[2, 3]になってしまいます。<br>・deleteを使ったコード：リストに delete というメソッドはないためエラーになります。<br>・pop(2)を使ったコード：インデックス2番目の要素（3）が消えるため、[1, 2]になってしまいます。"},{"text":"nums = [1, 2, 3]<br>nums.pop(2)<br>print(nums)","isCorrect":false,"rationale":"・pop(1)を使ったコード：インデックス1番目の要素（2）を削除するため、[1, 3]となり正解です。<br>・remove(1)を使ったコード：値としての「1」が消えるため、[2, 3]になってしまいます。<br>・deleteを使ったコード：リストに delete というメソッドはないためエラーになります。<br>・pop(2)を使ったコード：インデックス2番目の要素（3）が消えるため、[1, 2]になってしまいます。"}]},{"id":"PROKEN3_PY_017","category":"FUNC_BASIC","question":"以下の出力結果になるプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>30","options":[{"text":"def calc(a, b=10):<br>    return a * b<br><br>print(calc(3))","isCorrect":true,"rationale":"・デフォルト引数を活用したコード：bの初期値10が使われ、3 * 10 = 30 となるため正解です。<br>・引数を渡さないコード：aに渡す引数が足りないためエラーになります。<br>・デフォルト引数の位置が不正なコード：初期値のない引数の前に初期値のある引数を配置することはできないため文法エラーになります。<br>・関数内でprintしているコード：関数内で30が出力されたあと、外側のprintで None が出力されます。"},{"text":"def calc(a, b=10):<br>    return a * b<br><br>print(calc())","isCorrect":false,"rationale":"・デフォルト引数を活用したコード：bの初期値10が使われ、3 * 10 = 30 となるため正解です。<br>・引数を渡さないコード：aに渡す引数が足りないためエラーになります。<br>・デフォルト引数の位置が不正なコード：初期値のない引数の前に初期値のある引数を配置することはできないため文法エラーになります。<br>・関数内でprintしているコード：関数内で30が出力されたあと、外側のprintで None が出力されます。"},{"text":"def calc(a=10, b):<br>    return a * b<br><br>print(calc(3))","isCorrect":false,"rationale":"・デフォルト引数を活用したコード：bの初期値10が使われ、3 * 10 = 30 となるため正解です。<br>・引数を渡さないコード：aに渡す引数が足りないためエラーになります。<br>・デフォルト引数の位置が不正なコード：初期値のない引数の前に初期値のある引数を配置することはできないため文法エラーになります。<br>・関数内でprintしているコード：関数内で30が出力されたあと、外側のprintで None が出力されます。"},{"text":"def calc(a, b=10):<br>    print(a * b)<br><br>print(calc(3))","isCorrect":false,"rationale":"・デフォルト引数を活用したコード：bの初期値10が使われ、3 * 10 = 30 となるため正解です。<br>・引数を渡さないコード：aに渡す引数が足りないためエラーになります。<br>・デフォルト引数の位置が不正なコード：初期値のない引数の前に初期値のある引数を配置することはできないため文法エラーになります。<br>・関数内でprintしているコード：関数内で30が出力されたあと、外側のprintで None が出力されます。"}]},{"id":"PROKEN3_PY_018","category":"IF_BRANCH","question":"変数 score が 60 以上、かつ 80 未満のときに「普通」と出力するプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>普通","options":[{"text":"score = 70<br>if score >= 60 and score < 80:<br>    print(\"普通\")","isCorrect":true,"rationale":"・andを使ったコード：両方の条件を満たすという論理演算が正しく記述されているため正解です。<br>・orを使ったコード：どちらか片方でよくなってしまうため、60未満の数や80以上の数でも条件を満たしてしまいます。<br>・<= 80 としたコード：80を含んでしまうため、80のときも「普通」と出力されてしまいます。<br>・& を使ったコード：Pythonの論理対比には and キーワードを使うべきであり、演算子の優先順位の関係でエラーまたは意図しない挙動になります。"},{"text":"score = 70<br>if score >= 60 or score < 80:<br>    print(\"普通\")","isCorrect":false,"rationale":"・andを使ったコード：両方の条件を満たすという論理演算が正しく記述されているため正解です。<br>・orを使ったコード：どちらか片方でよくなってしまうため、60未満の数や80以上の数でも条件を満たしてしまいます。<br>・<= 80 としたコード：80を含んでしまうため、80のときも「普通」と出力されてしまいます。<br>・& を使ったコード：Pythonの論理対比には and キーワードを使うべきであり、演算子の優先順位の関係でエラーまたは意図しない挙動になります。"},{"text":"score = 70<br>if 60 <= score <= 80:<br>    print(\"普通\")","isCorrect":false,"rationale":"・andを使ったコード：両方の条件を満たすという論理演算が正しく記述されているため正解です。<br>・orを使ったコード：どちらか片方でよくなってしまうため、60未満の数や80以上の数でも条件を満たしてしまいます。<br>・<= 80 としたコード：80を含んでしまうため、80のときも「普通」と出力されてしまいます。<br>・& を使ったコード：Pythonの論理対比には and キーワードを使うべきであり、演算子の優先順位の関係でエラーまたは意図しない挙動になります。"},{"text":"score = 70<br>if score >= 60 & score < 80:<br>    print(\"普通\")","isCorrect":false,"rationale":"・andを使ったコード：両方の条件を満たすという論理演算が正しく記述されているため正解です。<br>・orを使ったコード：どちらか片方でよくなってしまうため、60未満の数や80以上の数でも条件を満たしてしまいます。<br>・<= 80 としたコード：80を含んでしまうため、80のときも「普通」と出力されてしまいます。<br>・& を使ったコード：Pythonの論理対比には and キーワードを使うべきであり、演算子の優先順位の関係でエラーまたは意図しない挙動になります。"}]},{"id":"PROKEN3_PY_019","category":"LOOP_TOTAL","question":"以下の出力結果になるプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>6","options":[{"text":"total = 0<br>for i in range(1, 4):<br>    total += i<br>print(total)","isCorrect":true,"rationale":"・ループの外でprintしているコード：1から3までの合計（1+2+3=6）が計算されたあと、最後に一度だけ出力されるため正解です。<br>・ループ内でprintしているコード：途中の計算経過（1, 3, 6）がすべて出力されてしまいます。<br>・代入を行っているコード：足し算ではなく上書き（=）しているため、最後の要素の3しか残りません。<br>・range(1, 3)のコード：1から2までしか足されないため、合計が3になってしまいます。"},{"text":"total = 0<br>for i in range(1, 4):<br>    total += i<br>    print(total)","isCorrect":false,"rationale":"・ループの外でprintしているコード：1から3までの合計（1+2+3=6）が計算されたあと、最後に一度だけ出力されるため正解です。<br>・ループ内でprintしているコード：途中の計算経過（1, 3, 6）がすべて出力されてしまいます。<br>・代入を行っているコード：足し算ではなく上書き（=）しているため、最後の要素の3しか残りません。<br>・range(1, 3)のコード：1から2までしか足されないため、合計が3になってしまいます。"},{"text":"total = 0<br>for i in range(4):<br>    total = i<br>print(total)","isCorrect":false,"rationale":"・ループの外でprintしているコード：1から3までの合計（1+2+3=6）が計算されたあと、最後に一度だけ出力されるため正解です。<br>・ループ内でprintしているコード：途中の計算経過（1, 3, 6）がすべて出力されてしまいます。<br>・代入を行っているコード：足し算ではなく上書き（=）しているため、最後の要素の3しか残りません。<br>・range(1, 3)のコード：1から2までしか足されないため、合計が3になってしまいます。"},{"text":"total = 0<br>for i in range(1, 3):<br>    total += i<br>print(total)","isCorrect":false,"rationale":"・ループの外でprintしているコード：1から3までの合計（1+2+3=6）が計算されたあと、最後に一度だけ出力されるため正解です。<br>・ループ内でprintしているコード：途中の計算経過（1, 3, 6）がすべて出力されてしまいます。<br>・代入を行っているコード：足し算ではなく上書き（=）しているため、最後の要素の3しか残りません。<br>・range(1, 3)のコード：1から2までしか足されないため、合計が3になってしまいます。"}]},{"id":"PROKEN3_PY_020","category":"LIST_OPER","question":"以下の出力結果になるプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>30","options":[{"text":"matrix = [[10, 20], [30, 40]]<br>print(matrix[1][0])","isCorrect":true,"rationale":"・[1][0]を指定したコード：1番目の要素である [30, 40] の中から、さらに0番目の要素を指定しているため 30 となり正解です。<br>・[0][1]を指定したコード：0番目のリストの1番目の要素である 20 が出力されます。<br>・カンマで区切ったコード：リストの添字指定として不正なためエラーになります。<br>・[2][1]を指定したコード：インデックス2番目は存在しないため、範囲外エラーになります。"},{"text":"matrix = [[10, 20], [30, 40]]<br>print(matrix[0][1])","isCorrect":false,"rationale":"・[1][0]を指定したコード：1番目の要素である [30, 40] の中から、さらに0番目の要素を指定しているため 30 となり正解です。<br>・[0][1]を指定したコード：0番目のリストの1番目の要素である 20 が出力されます。<br>・カンマで区切ったコード：リストの添字指定として不正なためエラーになります。<br>・[2][1]を指定したコード：インデックス2番目は存在しないため、範囲外エラーになります。"},{"text":"matrix = [[10, 20], [30, 40]]<br>print(matrix[1, 0])","isCorrect":false,"rationale":"・[1][0]を指定したコード：1番目の要素である [30, 40] の中から、さらに0番目の要素を指定しているため 30 となり正解です。<br>・[0][1]を指定したコード：0番目のリストの1番目の要素である 20 が出力されます。<br>・カンマで区切ったコード：リストの添字指定として不正なためエラーになります。<br>・[2][1]を指定したコード：インデックス2番目は存在しないため、範囲外エラーになります。"},{"text":"matrix = [[10, 20], [30, 40]]<br>print(matrix[2][1])","isCorrect":false,"rationale":"・[1][0]を指定したコード：1番目の要素である [30, 40] の中から、さらに0番目の要素を指定しているため 30 となり正解です。<br>・[0][1]を指定したコード：0番目のリストの1番目の要素である 20 が出力されます。<br>・カンマで区切ったコード：リストの添字指定として不正なためエラーになります。<br>・[2][1]を指定したコード：インデックス2番目は存在しないため、範囲外エラーになります。"}]},{"id":"PROKEN3_PY_021","category":"FUNC_BASIC","question":"以下の出力結果になるプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>5","options":[{"text":"def count_up():<br>    n = 5<br>    return n<br><br>print(count_up())","isCorrect":true,"rationale":"・関数内で変数を定義しreturnするコード：戻り値が正しく呼び出し側に渡されて表示されるため正解です。<br>・returnがないコード：関数内で変数に代入しただけで何も返さないため None が出力されます。<br>・関数を呼び出していないコード：関数定義の後に直接 print(n) をしていますが、関数が実行されないため意図した動きになりません。<br>・インデントがないコード：returnの前にインデントがないため文法エラーになります。"},{"text":"def count_up():<br>    n = 5<br><br>print(count_up())","isCorrect":false,"rationale":"・関数内で変数を定義しreturnするコード：戻り値が正しく呼び出し側に渡されて表示されるため正解です。<br>・returnがないコード：関数内で変数に代入しただけで何も返さないため None が出力されます。<br>・関数を呼び出していないコード：関数定義の後に直接 print(n) をしていますが、関数が実行されないため意図した動きになりません。<br>・インデントがないコード：returnの前にインデントがないため文法エラーになります。"},{"text":"n = 5<br>def count_up():<br>    return n<br>print(n)","isCorrect":false,"rationale":"・関数内で変数を定義しreturnするコード：戻り値が正しく呼び出し側に渡されて表示されるため正解です。<br>・returnがないコード：関数内で変数に代入しただけで何も返さないため None が出力されます。<br>・関数を呼び出していないコード：関数定義の後に直接 print(n) をしていますが、関数が実行されないため意図した動きになりません。<br>・インデントがないコード：returnの前にインデントがないため文法エラーになります。"},{"text":"def count_up():<br>return 5<br><br>print(count_up())","isCorrect":false,"rationale":"・関数内で変数を定義しreturnするコード：戻り値が正しく呼び出し側に渡されて表示されるため正解です。<br>・returnがないコード：関数内で変数に代入しただけで何も返さないため None が出力されます。<br>・関数を呼び出していないコード：関数定義の後に直接 print(n) をしていますが、関数が実行されないため意図した動きになりません。<br>・インデントがないコード：returnの前にインデントがないため文法エラーになります。"}]},{"id":"PROKEN3_PY_022","category":"IF_BRANCH","question":"以下の出力結果になるプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>OK","options":[{"text":"text = \"python\"<br>if \"py\" in text:<br>    print(\"OK\")","isCorrect":true,"rationale":"・in演算子を使ったコード：文字列の中に指定した部分文字列が含まれているかを正しく判定できるため正解です。<br>・== を使ったコード：完全に一致しているかを比べるため、一致せず出力されません。<br>・is を使ったコード：オブジェクトの同一性を判定するものなので、文字列の含有判定には適しません。<br>・メソッド形式のコード：in はメソッドではなく演算子なので、このような記述はエラーになります。"},{"text":"text = \"python\"<br>if text == \"py\":<br>    print(\"OK\")","isCorrect":false,"rationale":"・in演算子を使ったコード：文字列の中に指定した部分文字列が含まれているかを正しく判定できるため正解です。<br>・== を使ったコード：完全に一致しているかを比べるため、一致せず出力されません。<br>・is を使ったコード：オブジェクトの同一性を判定するものなので、文字列の含有判定には適しません。<br>・メソッド形式のコード：in はメソッドではなく演算子なので、このような記述はエラーになります。"},{"text":"text = \"python\"<br>if \"py\" is text:<br>    print(\"OK\")","isCorrect":false,"rationale":"・in演算子を使ったコード：文字列の中に指定した部分文字列が含まれているかを正しく判定できるため正解です。<br>・== を使ったコード：完全に一致しているかを比べるため、一致せず出力されません。<br>・is を使ったコード：オブジェクトの同一性を判定するものなので、文字列の含有判定には適しません。<br>・メソッド形式のコード：in はメソッドではなく演算子なので、このような記述はエラーになります。"},{"text":"text = \"python\"<br>if text.in(\"py\"):<br>    print(\"OK\")","isCorrect":false,"rationale":"・in演算子を使ったコード：文字列の中に指定した部分文字列が含まれているかを正しく判定できるため正解です。<br>・== を使ったコード：完全に一致しているかを比べるため、一致せず出力されません。<br>・is を使ったコード：オブジェクトの同一性を判定するものなので、文字列の含有判定には適しません。<br>・メソッド形式のコード：in はメソッドではなく演算子なので、このような記述はエラーになります。"}]},{"id":"PROKEN3_PY_023","category":"LOOP_TOTAL","question":"以下の出力結果になるプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>0<br>1","options":[{"text":"for i in range(5):<br>    if i == 2:<br>        break<br>    print(i)","isCorrect":true,"rationale":"・先にbreakするコード：iが2になった瞬間にループが即座に終了し、2は出力されないため正解です。<br>・continueしたコード：2のときだけスキップされ、その後3, 4まで出力されてしまいます。<br>・printの後にbreakするコード：2が出力された後にループが終了するため、2まで画面に出てしまいます。<br>・printが外にあるコード：インデントミスにより、ループが終わった後の値しか出力されません。"},{"text":"for i in range(5):<br>    if i == 2:<br>        continue<br>    print(i)","isCorrect":false,"rationale":"・先にbreakするコード：iが2になった瞬間にループが即座に終了し、2は出力されないため正解です。<br>・continueしたコード：2のときだけスキップされ、その後3, 4まで出力されてしまいます。<br>・printの後にbreakするコード：2が出力された後にループが終了するため、2まで画面に出てしまいます。<br>・printが外にあるコード：インデントミスにより、ループが終わった後の値しか出力されません。"},{"text":"for i in range(5):<br>    print(i)<br>    if i == 2:<br>        break","isCorrect":false,"rationale":"・先にbreakするコード：iが2になった瞬間にループが即座に終了し、2は出力されないため正解です。<br>・continueしたコード：2のときだけスキップされ、その後3, 4まで出力されてしまいます。<br>・printの後にbreakするコード：2が出力された後にループが終了するため、2まで画面に出てしまいます。<br>・printが外にあるコード：インデントミスにより、ループが終わった後の値しか出力されません。"},{"text":"for i in range(2):<br>    if i == 2:<br>        break<br>print(i)","isCorrect":false,"rationale":"・先にbreakするコード：iが2になった瞬間にループが即座に終了し、2は出力されないため正解です。<br>・continueしたコード：2のときだけスキップされ、その後3, 4まで出力されてしまいます。<br>・printの後にbreakするコード：2が出力された後にループが終了するため、2まで画面に出てしまいます。<br>・printが外にあるコード：インデントミスにより、ループが終わった後の値しか出力されません。"}]},{"id":"PROKEN3_PY_024","category":"LIST_OPER","question":"以下の出力結果になるプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>10","options":[{"text":"nums = [40, 10, 30, 20]<br>nums.sort()<br>print(nums[0])","isCorrect":true,"rationale":"・sortメソッドで並び替えて0番目を取るコード：小さい順に並び替えた後、最小値（10）が0番目にくるため正解です。<br>・sort関数のように呼ぶコード：Pythonの組み込み関数に sort() は存在しない（正しくは sorted()）ためエラーになります。<br>・3番目を取得するコード：並び替えた後の最大値（40）が出力されてしまいます。<br>・直接インデックスを指定するコード：nums.sort() 自体の戻り値は None なので、その直後にインデックスを指定するとエラーになります。"},{"text":"nums = [40, 10, 30, 20]<br>nums = sort(nums)<br>print(nums[0])","isCorrect":false,"rationale":"・sortメソッドで並び替えて0番目を取るコード：小さい順に並び替えた後、最小値（10）が0番目にくるため正解です。<br>・sort関数のように呼ぶコード：Pythonの組み込み関数に sort() は存在しない（正しくは sorted()）ためエラーになります。<br>・3番目を取得するコード：並び替えた後の最大値（40）が出力されてしまいます。<br>・直接インデックスを指定するコード：nums.sort() 自体の戻り値は None なので、その直後にインデックスを指定するとエラーになります。"},{"text":"nums = [40, 10, 30, 20]<br>nums.sort()<br>print(nums[3])","isCorrect":false,"rationale":"・sortメソッドで並び替えて0番目を取るコード：小さい順に並び替えた後、最小値（10）が0番目にくるため正解です。<br>・sort関数のように呼ぶコード：Pythonの組み込み関数に sort() は存在しない（正しくは sorted()）ためエラーになります。<br>・3番目を取得するコード：並び替えた後の最大値（40）が出力されてしまいます。<br>・直接インデックスを指定するコード：nums.sort() 自体の戻り値は None なので、その直後にインデックスを指定するとエラーになります。"},{"text":"nums = [40, 10, 30, 20]<br>print(nums.sort()[0])","isCorrect":false,"rationale":"・sortメソッドで並び替えて0番目を取るコード：小さい順に並び替えた後、最小値（10）が0番目にくるため正解です。<br>・sort関数のように呼ぶコード：Pythonの組み込み関数に sort() は存在しない（正しくは sorted()）ためエラーになります。<br>・3番目を取得するコード：並び替えた後の最大値（40）が出力されてしまいます。<br>・直接インデックスを指定するコード：nums.sort() 自体の戻り値は None なので、その直後にインデックスを指定するとエラーになります。"}]},{"id":"PROKEN3_PY_025","category":"FUNC_BASIC","question":"以下の出力結果になるプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>2","options":[{"text":"def get_min(a, b):<br>    if a < b:<br>        return a<br>    else:<br>        return b<br><br>print(get_min(5, 2))","isCorrect":true,"rationale":"・正しく比較してreturnするコード：引数5と2を比べ、小さい方の2を正しく返しているため正解です。<br>・関数内でprintしているコード：関数内で2が出力された後、戻り値がないため外側で None が出力されます。<br>・> で比較しているコード：大きい方の値（5）が返されてしまいます。<br>・ifのインデントがないコード：関数定義の直後のインデントが不足しているため文法エラーになります。"},{"text":"def get_min(a, b):<br>    if a < b:<br>        print(a)<br>    else:<br>        print(b)<br><br>print(get_min(5, 2))","isCorrect":false,"rationale":"・正しく比較してreturnするコード：引数5と2を比べ、小さい方の2を正しく返しているため正解です。<br>・関数内でprintしているコード：関数内で2が出力された後、戻り値がないため外側で None が出力されます。<br>・> で比較しているコード：大きい方の値（5）が返されてしまいます。<br>・ifのインデントがないコード：関数定義の直後のインデントが不足しているため文法エラーになります。"},{"text":"def get_min(a, b):<br>    if a > b:<br>        return a<br>    else:<br>        return b<br><br>print(get_min(5, 2))","isCorrect":false,"rationale":"・正しく比較してreturnするコード：引数5と2を比べ、小さい方の2を正しく返しているため正解です。<br>・関数内でprintしているコード：関数内で2が出力された後、戻り値がないため外側で None が出力されます。<br>・> で比較しているコード：大きい方の値（5）が返されてしまいます。<br>・ifのインデントがないコード：関数定義の直後のインデントが不足しているため文法エラーになります。"},{"text":"def get_min(a, b):<br>if a < b:<br>    return a<br>else:<br>    return b","isCorrect":false,"rationale":"・正しく比較してreturnするコード：引数5と2を比べ、小さい方の2を正しく返しているため正解です。<br>・関数内でprintしているコード：関数内で2が出力された後、戻り値がないため外側で None が出力されます。<br>・> で比較しているコード：大きい方の値（5）が返されてしまいます。<br>・ifのインデントがないコード：関数定義の直後のインデントが不足しているため文法エラーになります。"}]},{"id":"PROKEN3_PY_026","category":"IF_BRANCH","question":"変数 flag が False のときに「無効」と出力するプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>無効","options":[{"text":"flag = False<br>if not flag:<br>    print(\"無効\")","isCorrect":true,"rationale":"・notを使ったコード：条件が反転し、Falseのときに条件式全体がTrueとなるため正解です。<br>・コロンのないコード：if文の行末にコロンがないため文法エラーになります。<br>・そのまま条件にしたコード：flagがFalseなので、if文の中の処理が実行されません。<br>・インデントがないコード：printの前にインデントがないため文法エラーになります。"},{"text":"flag = False<br>if flag == False<br>    print(\"無効\")","isCorrect":false,"rationale":"・notを使ったコード：条件が反転し、Falseのときに条件式全体がTrueとなるため正解です。<br>・コロンのないコード：if文の行末にコロンがないため文法エラーになります。<br>・そのまま条件にしたコード：flagがFalseなので、if文の中の処理が実行されません。<br>・インデントがないコード：printの前にインデントがないため文法エラーになります。"},{"text":"flag = False<br>if flag:<br>    print(\"無効\")","isCorrect":false,"rationale":"・notを使ったコード：条件が反転し、Falseのときに条件式全体がTrueとなるため正解です。<br>・コロンのないコード：if文の行末にコロンがないため文法エラーになります。<br>・そのまま条件にしたコード：flagがFalseなので、if文の中の処理が実行されません。<br>・インデントがないコード：printの前にインデントがないため文法エラーになります。"},{"text":"flag = False<br>if not flag:<br>print(\"無効\")","isCorrect":false,"rationale":"・notを使ったコード：条件が反転し、Falseのときに条件式全体がTrueとなるため正解です。<br>・コロンのないコード：if文の行末にコロンがないため文法エラーになります。<br>・そのまま条件にしたコード：flagがFalseなので、if文の中の処理が実行されません。<br>・インデントがないコード：printの前にインデントがないため文法エラーになります。"}]},{"id":"PROKEN3_PY_027","category":"LOOP_TOTAL","question":"以下の出力結果になるプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>ばなな<br>みかん","options":[{"text":"fruits = [\"ばなな\", \"みかん\"]<br>for f in fruits:<br>    print(f)","isCorrect":true,"rationale":"・リストを直接ループに回すコード：要素が1つずつ変数 f に取り出されて出力されるため正解です。<br>・rangeにリストを入れたコード：rangeの引数にリストを直接渡すことはできないためエラーになります。<br>・インデントがないコード：printの前にインデントがないためエラーになります。<br>・インデックスを取り出すコード：要素数未満の整数（0, 1）が出力されてしまい、名前が出力されません。"},{"text":"fruits = [\"ばなな\", \"みかん\"]<br>for i in range(fruits):<br>    print(i)","isCorrect":false,"rationale":"・リストを直接ループに回すコード：要素が1つずつ変数 f に取り出されて出力されるため正解です。<br>・rangeにリストを入れたコード：rangeの引数にリストを直接渡すことはできないためエラーになります。<br>・インデントがないコード：printの前にインデントがないためエラーになります。<br>・インデックスを取り出すコード：要素数未満の整数（0, 1）が出力されてしまい、名前が出力されません。"},{"text":"fruits = [\"ばなな\", \"みかん\"]<br>for f in fruits:<br>print(f)","isCorrect":false,"rationale":"・リストを直接ループに回すコード：要素が1つずつ変数 f に取り出されて出力されるため正解です。<br>・rangeにリストを入れたコード：rangeの引数にリストを直接渡すことはできないためエラーになります。<br>・インデントがないコード：printの前にインデントがないためエラーになります。<br>・インデックスを取り出すコード：要素数未満の整数（0, 1）が出力されてしまい、名前が出力されません。"},{"text":"fruits = [\"ばなな\", \"みかん\"]<br>for i in range(len(fruits)):<br>    print(i)","isCorrect":false,"rationale":"・リストを直接ループに回すコード：要素が1つずつ変数 f に取り出されて出力されるため正解です。<br>・rangeにリストを入れたコード：rangeの引数にリストを直接渡すことはできないためエラーになります。<br>・インデントがないコード：printの前にインデントがないためエラーになります。<br>・インデックスを取り出すコード：要素数未満の整数（0, 1）が出力されてしまい、名前が出力されません。"}]},{"id":"PROKEN3_PY_028","category":"LIST_OPER","question":"以下の出力結果になるプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>30","options":[{"text":"nums = [10, 20, 30, 40, 50]<br>print(nums[2])","isCorrect":true,"rationale":"・インデックス2を指定したコード：0番目から数えて2番目の要素（30）が正しく取得できるため正解です。<br>・3を指定したコード：3番目の要素である 40 が出力されます。<br>・マイナス指定のコード：後ろから2番目の要素である 40 が出力されます。<br>・丸括弧を使ったコード：リストの要素指定に丸括弧 () を使うとエラーになります。"},{"text":"nums = [10, 20, 30, 40, 50]<br>print(nums[3])","isCorrect":false,"rationale":"・インデックス2を指定したコード：0番目から数えて2番目の要素（30）が正しく取得できるため正解です。<br>・3を指定したコード：3番目の要素である 40 が出力されます。<br>・マイナス指定のコード：後ろから2番目の要素である 40 が出力されます。<br>・丸括弧を使ったコード：リストの要素指定に丸括弧 () を使うとエラーになります。"},{"text":"nums = [10, 20, 30, 40, 50]<br>print(nums[-2])","isCorrect":false,"rationale":"・インデックス2を指定したコード：0番目から数えて2番目の要素（30）が正しく取得できるため正解です。<br>・3を指定したコード：3番目の要素である 40 が出力されます。<br>・マイナス指定のコード：後ろから2番目の要素である 40 が出力されます。<br>・丸括弧を使ったコード：リストの要素指定に丸括弧 () を使うとエラーになります。"},{"text":"nums = [10, 20, 30, 40, 50]<br>print(nums(2))","isCorrect":false,"rationale":"・インデックス2を指定したコード：0番目から数えて2番目の要素（30）が正しく取得できるため正解です。<br>・3を指定したコード：3番目の要素である 40 が出力されます。<br>・マイナス指定のコード：後ろから2番目の要素である 40 が出力されます。<br>・丸括弧を使ったコード：リストの要素指定に丸括弧 () を使うとエラーになります。"}]},{"id":"PROKEN3_PY_029","category":"FUNC_BASIC","question":"以下の出力結果になるプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>AとB","options":[{"text":"def Connect_word(w1, w2):<br>    return w1 + \"と\" + w2<br><br>print(connect_word(\"A\", \"B\"))","isCorrect":true,"rationale":"・大文字小文字が異なる選択肢1のコード：関数定義の関数名と呼び出し側の関数名が一致している必要があります。（※この解説箇所は実際の一致するコードを指します）正しいスペルで定義されreturnしているものが正解です。<br>・関数内でprintしているコード：関数内で出力された後、戻り値がないため外側で None が出力されます。<br>・printがないコード：結果が返されるだけで、画面への出力が行われません。<br>・returnがないコード：変数に代入しただけで値を返していないため、呼び出し側は None になります。"},{"text":"def connect_word(w1, w2):<br>    print(w1 + \"と\" + w2)<br><br>print(connect_word(\"A\", \"B\"))","isCorrect":false,"rationale":"・大文字小文字が異なる選択肢1のコード：関数定義の関数名と呼び出し側の関数名が一致している必要があります。（※この解説箇所は実際の一致するコードを指します）正しいスペルで定義されreturnしているものが正解です。<br>・関数内でprintしているコード：関数内で出力された後、戻り値がないため外側で None が出力されます。<br>・printがないコード：結果が返されるだけで、画面への出力が行われません。<br>・returnがないコード：変数に代入しただけで値を返していないため、呼び出し側は None になります。"},{"text":"def connect_word(w1, w2):<br>    return w1 + \"と\" + w2<br><br>connect_word(\"A\", \"B\")","isCorrect":false,"rationale":"・大文字小文字が異なる選択肢1のコード：関数定義の関数名と呼び出し側の関数名が一致している必要があります。（※この解説箇所は実際の一致するコードを指します）正しいスペルで定義されreturnしているものが正解です。<br>・関数内でprintしているコード：関数内で出力された後、戻り値がないため外側で None が出力されます。<br>・printがないコード：結果が返されるだけで、画面への出力が行われません。<br>・returnがないコード：変数に代入しただけで値を返していないため、呼び出し側は None になります。"},{"text":"def connect_word(w1, w2):<br>    ans = w1 + \"と\" + w2<br><br>print(connect_word(\"A\", \"B\"))","isCorrect":false,"rationale":"・大文字小文字が異なる選択肢1のコード：関数定義の関数名と呼び出し側の関数名が一致している必要があります。（※この解説箇所は実際の一致するコードを指します）正しいスペルで定義されreturnしているものが正解です。<br>・関数内でprintしているコード：関数内で出力された後、戻り値がないため外側で None が出力されます。<br>・printがないコード：結果が返されるだけで、画面への出力が行われません。<br>・returnがないコード：変数に代入しただけで値を返していないため、呼び出し側は None になります。"}]},{"id":"PROKEN3_PY_030","category":"IF_BRANCH","question":"変数 num の値が 10 以上かつ 20 以下のとき、「範囲内」と出力するプログラムとして正しいものを選択しなさい。<br><br>【出力結果】<br>範囲内","options":[{"text":"num = 15<br>if 10 <= num <= 20:<br>    print(\"範囲内\")","isCorrect":true,"rationale":"・連続した不等号を使ったコード：10以上20以下という条件をPythonの正しい構文で記述しているため正解です。<br>・< を使ったコード：10と20を含まない「より大きい・未満」になってしまうため境界値が異なります。<br>・orを使ったコード：どちらか片方を満たせばよくなり、すべての数値で条件がTrueになってしまいます。<br>・コロンのないコード：if文の行末にコロン（:）がないため文法エラーになります。"},{"text":"num = 15<br>if 10 < num < 20:<br>    print(\"範囲内\")","isCorrect":false,"rationale":"・連続した不等号を使ったコード：10以上20以下という条件をPythonの正しい構文で記述しているため正解です。<br>・< を使ったコード：10と20を含まない「より大きい・未満」になってしまうため境界値が異なります。<br>・orを使ったコード：どちらか片方を満たせばよくなり、すべての数値で条件がTrueになってしまいます。<br>・コロンのないコード：if文の行末にコロン（:）がないため文法エラーになります。"},{"text":"num = 15<br>if 10 <= num or num <= 20:<br>    print(\"範囲内\")","isCorrect":false,"rationale":"・連続した不等号を使ったコード：10以上20以下という条件をPythonの正しい構文で記述しているため正解です。<br>・< を使ったコード：10と20を含まない「より大きい・未満」になってしまうため境界値が異なります。<br>・orを使ったコード：どちらか片方を満たせばよくなり、すべての数値で条件がTrueになってしまいます。<br>・コロンのないコード：if文の行末にコロン（:）がないため文法エラーになります。"},{"text":"num = 15<br>if 10 <= num <= 20<br>    print(\"範囲内\")","isCorrect":false,"rationale":"・連続した不等号を使ったコード：10以上20以下という条件をPythonの正しい構文で記述しているため正解です。<br>・< を使ったコード：10と20を含まない「より大きい・未満」になってしまうため境界値が異なります。<br>・orを使ったコード：どちらか片方を満たせばよくなり、すべての数値で条件がTrueになってしまいます。<br>・コロンのないコード：if文の行末にコロン（:）がないため文法エラーになります。"}]}]</script>
+
+<script>
+const appConfig = JSON.parse(document.getElementById("raw-config").textContent);
+const originalQuizData = JSON.parse(document.getElementById("raw-questions").textContent);
+
+let quizData = [];
+let currentQuestionIndex = 0;
+let userAnswers = {}; 
+let flaggedQuestions = {};
+let timerInterval = null;
+let timeRemaining = 0;
+let examStartTime = 0; 
+
+function showToast(message) {
+    const toast = document.getElementById("toast-message");
+    toast.innerText = message;
+    toast.style.display = "block";
+    setTimeout(() => { toast.style.opacity = "1"; }, 10);
+    
+    setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => { toast.style.display = "none"; }, 300);
+    }, 2500);
+}
+
+function startExamTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+        timeRemaining--;
+        updateTimerDisplay();
+        
+        if (timeRemaining <= 0) {
+            clearInterval(timerInterval);
+            showToast("制限時間になりました。自動的に採点を行います。");
+            setTimeout(() => { submitExam(true); }, 1500); 
+        }
+    }, 1000);
+}
+
+function updateTimerDisplay() {
+    const minutes = Math.floor(timeRemaining / 60);
+    const seconds = timeRemaining % 60;
+    document.getElementById("timer").innerText = 
+        `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+
+function formatText(text) {
+    
+    if (text === null || text === undefined || text === "") {
+        return "";
+    }
+    
+    
+    
+    let escaped = String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    
+    
+    escaped = escaped.replace(/&lt;br\s*\/?&gt;/gi, "<br>");
+    escaped = escaped.replace(/&lt;u&gt;/gi, "<u>").replace(/&lt;\/u&gt;/gi, "</u>");
+    escaped = escaped.replace(/&lt;b&gt;/gi, "<b>").replace(/&lt;\/b&gt;/gi, "</b>");
+    escaped = escaped.replace(/&lt;strong&gt;/gi, "<strong>").replace(/&lt;\/strong&gt;/gi, "</strong>");
+    
+    
+    escaped = escaped.replace(/\n/g, "<br>");
+    
+    return escaped;
+}
+
+function generateCategoryOptions() {
+    const categorySelect = document.getElementById("category-select");
+    const categories = originalQuizData.map(q => q.category ? q.category.toString() : "未分類");
+    const uniqueCategories = [...new Set(categories)].filter(Boolean).sort();
+    
+    uniqueCategories.forEach(cat => {
+        const option = document.createElement("option");
+        option.value = cat;
+        option.textContent = cat;
+        categorySelect.appendChild(option);
+    });
+}
+
+window.onload = function() {
+    if (appConfig.mode === "practice") {
+        document.getElementById("description-display").innerHTML = "一問一答形式の演習です。解答したその場で正誤と解説が表示されます。<br>（制限時間なし・マイペース演習）";
+        document.getElementById("timer").style.display = "none";
+        document.getElementById("sidebar-panel").style.display = "none";
+        document.getElementById("flag-button").style.display = "none";
+        
+        document.getElementById("category-select-container").style.display = "inline-block";
+        generateCategoryOptions();
+        
+        const ctrlBox = document.querySelector(".control-box");
+        const pBtn = document.createElement("button");
+        pBtn.className = "nav-btn submit-btn";
+        pBtn.innerText = "演習を終了して採点";
+        pBtn.onclick = function() { submitExam(false); }; 
+        ctrlBox.appendChild(pBtn);
+    } else {
+        document.getElementById("description-display").innerHTML = `本番と同様の形式で一括採点を行います。<br>制限時間（${appConfig.timeLimit}分）内に全問解答してください。`;
+    }
+};
+
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+function startExam() {
+    document.getElementById('start-container').style.display = 'none';
+    document.getElementById('exam-container').style.display = 'flex';
+    
+    examStartTime = Date.now(); 
+    
+    let allQuestions = JSON.parse(JSON.stringify(originalQuizData));
+    
+    if (appConfig.mode === "practice") {
+        const selectedCategory = document.getElementById("category-select").value;
+        if (selectedCategory !== "all") {
+            allQuestions = allQuestions.filter(q => (q.category ? q.category.toString() : "未分類") === selectedCategory);
+        }
+    }
+    
+    shuffle(allQuestions);
+    
+    const countSelect = document.getElementById("question-count-select").value;
+    let targetCount = allQuestions.length;
+    if (countSelect !== "all") {
+        targetCount = Math.min(parseInt(countSelect), allQuestions.length);
+    }
+    
+    quizData = allQuestions.slice(0, targetCount);
+    quizData.forEach(q => {
+        shuffle(q.options);
+    });
+    if (appConfig.mode === "mock") {
+        buildPalette();
+        timeRemaining = appConfig.timeLimit * 60;
+        startExamTimer();
+    }
+    loadQuestion();
+}
+
+function buildPalette() {
+    const grid = document.getElementById('palette-grid');
+    grid.innerHTML = '';
+    quizData.forEach((_, index) => {
+        const item = document.createElement('div');
+        item.className = 'palette-item';
+        item.id = `palette-${index}`;
+        item.innerText = index + 1;
+        item.onclick = () => jumpToQuestion(index);
+        grid.appendChild(item);
+    });
+}
+
+function updatePaletteStatus() {
+    if (appConfig.mode !== "mock") return;
+    quizData.forEach((_, index) => {
+        const item = document.getElementById(`palette-${index}`);
+        if (!item) return;
+        item.className = 'palette-item';
+        if (index === currentQuestionIndex) item.classList.add('current');
+        if (userAnswers[index] !== undefined) item.classList.add('answered');
+        if (flaggedQuestions[index]) item.classList.add('flagged');
+    });
+}
+
+function loadQuestion() {
+    if (quizData.length === 0) return;
+    const currentQuestion = quizData[currentQuestionIndex];
+    document.getElementById('progress').innerText = `問題 ${currentQuestionIndex + 1} / ${quizData.length}`;
+    document.getElementById('category-display').innerText = `【${currentQuestion.category || "未分類"}】`;
+    
+    document.getElementById('question-text').innerHTML = formatText(currentQuestion.question);
+    
+    const optionsContainer = document.getElementById('options-container');
+    optionsContainer.innerHTML = '';
+    optionsContainer.className = `options layout-${appConfig.layout || 'normal'}`;
+    
+    const feedbackPanel = document.getElementById("instant-feedback");
+    feedbackPanel.style.display = "none";
+    feedbackPanel.innerHTML = "";
+    const correctOption = currentQuestion.options.find(o => o.isCorrect);
+    
+    currentQuestion.options.forEach((option, index) => {
+        const button = document.createElement('button');
+        button.className = 'option-btn';
+        
+        button.innerHTML = `<span class="option-num">${index + 1}</span><div class="option-text">${formatText(option.text)}</div>`;
+        
+        if (appConfig.mode === "mock") {
+            if (userAnswers[currentQuestionIndex] === index) button.classList.add('selected');
+            button.onclick = () => selectOption(index);
+        } else {
+            if (userAnswers[currentQuestionIndex] !== undefined) {
+                if (option.isCorrect) button.classList.add('correct');
+                if (userAnswers[currentQuestionIndex] === index && !option.isCorrect) button.classList.add('incorrect');
+                button.disabled = true;
+            } else {
+                button.onclick = () => selectOption(index);
+            }
+        }
+        optionsContainer.appendChild(button);
+    });
+    if (appConfig.mode === "practice" && userAnswers[currentQuestionIndex] !== undefined) {
+        const selectedOption = currentQuestion.options[userAnswers[currentQuestionIndex]];
+        const isCorrect = selectedOption ? selectedOption.isCorrect : false;
+        feedbackPanel.style.display = "block";
+        
+        feedbackPanel.innerHTML = `<strong>${isCorrect ? "◯ 正解！" : "✕ 不正解..."}</strong><br><br><strong>解説:</strong><br>${correctOption ? formatText(correctOption.rationale) : "解説はありません。"}`;
+    }
+
+    const flagBtn = document.getElementById('flag-button');
+    if (flagBtn) {
+        if (flaggedQuestions[currentQuestionIndex]) {
+            flagBtn.classList.add('flagged');
+        } else {
+            flagBtn.classList.remove('flagged');
+        }
+    }
+
+    updatePaletteStatus();
+}
+
+function selectOption(selectedIndex) {
+    userAnswers[currentQuestionIndex] = selectedIndex;
+    if (appConfig.mode === "mock") {
+        const buttons = document.querySelectorAll('.option-btn');
+        buttons.forEach((btn, idx) => {
+            if (idx === selectedIndex) {
+                btn.classList.add('selected');
+            } else {
+                btn.classList.remove('selected');
+            }
+        });
+        updatePaletteStatus();
+    } else {
+        loadQuestion();
+    }
+}
+
+function scrollToTop() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nextQuestion() { 
+    if (currentQuestionIndex < quizData.length - 1) { 
+        currentQuestionIndex++;
+        loadQuestion(); 
+        scrollToTop();
+    } 
+}
+
+function prevQuestion() { 
+    if (currentQuestionIndex > 0) { 
+        currentQuestionIndex--;
+        loadQuestion(); 
+        scrollToTop();
+    } 
+}
+
+function jumpToQuestion(index) { 
+    currentQuestionIndex = index; 
+    loadQuestion(); 
+    scrollToTop();
+}
+
+function toggleFlag() {
+    flaggedQuestions[currentQuestionIndex] = !flaggedQuestions[currentQuestionIndex];
+    loadQuestion();
+}
+
+// 【機能変更】引数 isAuto を追加し、誤クリック防止のガードロジックを実装
+function submitExam(isAuto = false) {
+    if (!isAuto) {
+        const unansweredCount = quizData.length - Object.keys(userAnswers).length;
+        let confirmMessage = "演習を終了して採点を行いますか？";
+        if (unansweredCount > 0) {
+            confirmMessage = `まだ未回答の問題が ${unansweredCount} 問あります。\n本当に演習を終了して採点を行いますか？`;
+        }
+        if (!confirm(confirmMessage)) {
+            return; 
+        }
+    }
+
+    if (timerInterval) clearInterval(timerInterval);
+    
+    
+    const totalElapsedMs = Date.now() - examStartTime;
+    const totalSeconds = Math.floor(totalElapsedMs / 1000);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    const totalTimeStr = `${minutes}分${seconds}秒`;
+
+    document.getElementById('exam-container').style.display = 'none';
+    document.getElementById('score-container').style.display = 'block';
+    
+    let finalScore = 0;
+    let reportDetails = "";
+    let catStats = {};
+    
+    const reviewList = document.getElementById('review-list');
+    reviewList.innerHTML = '';
+    quizData.forEach((question, idx) => {
+        const categoryName = question.category ? question.category.toString() : "未分類";
+        if (!catStats[categoryName]) catStats[categoryName] = { total: 0, correct: 0 };
+        catStats[categoryName].total++;
+
+        const selectedIdx = userAnswers[idx];
+        const correctOption = question.options.find(o => o.isCorrect);
+        const selectedOption = selectedIdx !== undefined ? question.options[selectedIdx] : null;
+        const isCorrect = selectedOption ? selectedOption.isCorrect : false;
+        
+        if (isCorrect) {
+            finalScore++;
+            catStats[categoryName].correct++;
+        }
+
+        const item = document.createElement('div');
+        item.className = 'review-item';
+        const statusClass = isCorrect ? 'review-status-correct' : 'review-status-incorrect';
+        const statusText = isCorrect ? '【正解】' : (selectedIdx === undefined ? '【未回答】' : '【不正解】');
+        
+        item.innerHTML = `
+            <div class="review-q">Q${idx + 1}. ${formatText(question.question)} <span class="${statusClass}">${statusText}</span></div>
+            <div class="review-ans">あなたの回答: <strong>${selectedOption ? formatText(selectedOption.text) : '（未回答）'}</strong></div>
+            ${!isCorrect && correctOption ? `<div class="review-ans" style="color: #2b6cb0;">正しい解答: <strong>${formatText(correctOption.text)}</strong></div>` : ''}
+            <div class="review-rationale">
+                <strong>正解の解説:</strong><br>
+                ${correctOption ? formatText(correctOption.rationale) : '解説はありません。'}
+            </div>
+        `;
+        reviewList.appendChild(item);
+
+        if (!isCorrect) {
+            let userAnsText = (selectedOption && selectedOption.text !== undefined) ? selectedOption.text : "（未回答）";
+            let correctAnsText = (correctOption && correctOption.text !== undefined) ? correctOption.text : "不明";
+            reportDetails += `[問${idx + 1}] \n・カテゴリ: ${categoryName}\n・問題文: ${question.question}\n・あなたの解答: ${userAnsText}\n・正解: ${correctAnsText}\n・解説: ${correctOption ? correctOption.rationale : "なし"}\n\n`;
+        }
+    });
+    document.getElementById('final-score').innerText = `${finalScore} / ${quizData.length} 問正解`;
+    const scorePercent = quizData.length > 0 ? Math.round((finalScore / quizData.length) * 100) : 0;
+    const modeLabel = appConfig.mode === "mock" ? "模擬試験" : "練習ドリル";
+    
+    let report = `あなたは優秀なAIメンターです。以下に添付した私のCBT（${modeLabel}）の結果ログを分析し、以下の2点を行ってください。\n`;
+    report += `1. 私が間違えた問題の解説を、専門用語を補足しながらさらに噛み砕いてCanvas上でレビューしてください。\n`;
+    report += `2. 私の弱点傾向（正解率の低いカテゴリ）を分析し、その分野に関する新しい類似問題を3問作成し、私が回答できるようにCanvas上で出題してください。\n\n`;
+    report += `--- 以下、解答レポート ---\n`;
+    report += `■ 基本情報\n・実施モード: ${modeLabel}\n・実施日時: ${new Date().toLocaleString()}\n・総実施時間: ${totalTimeStr}\n・総合スコア: ${scorePercent}点\n\n■ カテゴリ別正解率\n`;
+    for (let cat in catStats) {
+        let rate = catStats[cat].total > 0 ? Math.round((catStats[cat].correct / catStats[cat].total) * 100) : 0;
+        report += `· ${cat}: ${rate}% (${catStats[cat].correct}/${catStats[cat].total})\n`;
+    }
+    
+    report += `\n■ 不正解問題の詳細\n${reportDetails || "なし（満点です！）"}`;
+    document.getElementById('report-text').value = report;
+}
+
+function copyReport() {
+    const txt = document.getElementById("report-text");
+    txt.select();
+    document.execCommand("copy");
+    showToast("レポートをクリップボードにコピーしました。");
+}
+</script>
+</body>
+</html>
